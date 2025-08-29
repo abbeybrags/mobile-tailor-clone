@@ -1,0 +1,32 @@
+{
+  "name": "mobile-tailor-clone",
+  "version": "1.0.0",
+  "description": "A comprehensive web and mobile application for virtual try-on and body measurement using AI and 3D rendering technologies",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && uvicorn main:app --reload",
+    "dev:ai": "cd ai-services && python main.py",
+    "dev:mobile": "cd mobile && npm start",
+    "install:all": "npm run install:frontend && npm run install:backend && npm run install:ai && npm run install:mobile",
+    "install:frontend": "cd frontend && npm install",
+    "install:backend": "cd backend && pip install -r requirements.txt",
+    "install:ai": "cd ai-services && pip install -r requirements.txt",
+    "install:mobile": "cd mobile && npm install"
+  },
+  "keywords": [
+    "react",
+    "react-native",
+    "threejs",
+    "fastapi",
+    "ai",
+    "computer-vision",
+    "3d-rendering"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "workspaces": [
+    "frontend",
+    "mobile",
+    "shared"
+  ]
+}

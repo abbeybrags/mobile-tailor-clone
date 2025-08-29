@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: mobile-tailor-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: mobile_tailor
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./backend/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+
+  backend:
+    build: ./backend
+    container_name: mobile-tailor-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/mobile_tailor?authSource=admin
+      - AI_SERVICE_URL=http://ai-service:8001
+    depends_on:
+      - mongodb
+      - ai-service
+    volumes:
+      - ./backend:/app
+      - ./shared:/app/shared
+
+  ai-service:
+    build: ./ai-services
+    container_name: mobile-tailor-ai
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - MODEL_PATH=/app/models
+    volumes:
+      - ./ai-services:/app
+      - ./shared:/app/shared
+      - ai_models:/app/models
+
+  frontend:
+    build: ./frontend
+    container_name: mobile-tailor-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_AI_SERVICE_URL=http://localhost:8001
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - ./shared:/app/shared
+      - /app/node_modules
+
+  mobile:
+    build: ./mobile
+    container_name: mobile-tailor-mobile
+    restart: unless-stopped
+    ports:
+      - "19000:19000"
+      - "19001:19001"
+      - "19002:19002"
+    environment:
+      - EXPO_APP_API_URL=http://localhost:8000
+      - EXPO_APP_AI_SERVICE_URL=http://localhost:8001
+    depends_on:
+      - backend
+    volumes:
+      - ./mobile:/app
+      - ./shared:/app/shared
+      - /app/node_modules
+
+volumes:
+  mongodb_data:
+    driver: local
+  ai_models:
+    driver: local
